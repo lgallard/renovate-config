@@ -1,0 +1,104 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "description": "Shared Renovate defaults for lgallard repositories",
+  "extends": [
+    "config:recommended",
+    ":dependencyDashboard"
+  ],
+  "timezone": "Europe/Madrid",
+  "schedule": [
+    "before 9am on monday"
+  ],
+  "labels": [
+    "dependencies"
+  ],
+  "commitMessagePrefix": "chore(deps):",
+  "prHourlyLimit": 2,
+  "prConcurrentLimit": 10,
+  "major": {
+    "dependencyDashboardApproval": true
+  },
+  "packageRules": [
+    {
+      "description": "Review all major updates manually from the Dependency Dashboard",
+      "matchUpdateTypes": [
+        "major"
+      ],
+      "dependencyDashboardApproval": true,
+      "prCreation": "approval",
+      "automerge": false
+    },
+    {
+      "description": "Group routine GitHub Actions updates weekly",
+      "matchManagers": [
+        "github-actions"
+      ],
+      "matchFileNames": [
+        ".github/workflows/**"
+      ],
+      "groupName": "github-actions updates",
+      "groupSlug": "github-actions",
+      "labels": [
+        "dependencies",
+        "github-actions"
+      ],
+      "schedule": [
+        "before 9am on monday"
+      ]
+    },
+    {
+      "description": "Keep Anthropic/codebot GitHub Actions separate for review",
+      "matchManagers": [
+        "github-actions"
+      ],
+      "matchPackageNames": [
+        "/^anthropics\\//"
+      ],
+      "groupName": "anthropic github-actions updates",
+      "groupSlug": "anthropic-github-actions",
+      "labels": [
+        "dependencies",
+        "github-actions",
+        "anthropic"
+      ],
+      "automerge": false
+    },
+    {
+      "description": "Never automerge Terraform/OpenTofu providers or modules",
+      "matchDatasources": [
+        "terraform-provider",
+        "terraform-module"
+      ],
+      "automerge": false
+    },
+    {
+      "description": "Ignore Terraform CLI runtime updates by default; module constraints are managed deliberately",
+      "matchPackageNames": [
+        "hashicorp/terraform",
+        "terraform"
+      ],
+      "automerge": false
+    },
+    {
+      "description": "Avoid unstable Go versions in workflows",
+      "matchDatasources": [
+        "golang-version"
+      ],
+      "ignoreUnstable": true,
+      "respectLatest": true
+    },
+    {
+      "description": "Treat actions/setup-go versions as Go directives, not generic action tags",
+      "matchManagers": [
+        "github-actions"
+      ],
+      "matchPackageNames": [
+        "actions/setup-go"
+      ],
+      "extractVersion": "^v(?<version>.*)$",
+      "versioning": "go-mod-directive",
+      "ignoreUnstable": true,
+      "respectLatest": true
+    }
+  ]
+}
